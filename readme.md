@@ -26,7 +26,7 @@ pip install streamlit
 2. Start the Streamlit server:
 
    ```bash
-   streamlit run app.py
+   python -m streamlit run app.py
    ```
 
 3. Your browser should open automatically (usually at `http://localhost:8501`). If it does not, copy the local URL shown in the terminal into your browser.
