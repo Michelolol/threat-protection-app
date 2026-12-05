@@ -40,6 +40,36 @@
   ],
   "test_cases": [
     {
+      "test_id": "tc_000a_same_sender_high_risk_one",
+      "scenario_type": "feedback_same_sender_safe_1",
+      "raw_message": {
+        "message_id": "msg_000a",
+        "user_id": "usr_alex_01",
+        "source_platform": "email",
+        "sender": "alerts@partner-security.example.com",
+        "subject": "URGENT: Security Token Rotation Required",
+        "body": "Please verify your password immediately using the security portal link before access expires.",
+        "links": ["http://partner-security.example.com/rotate-token"],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_000b_same_sender_high_risk_two",
+      "scenario_type": "feedback_same_sender_safe_2",
+      "raw_message": {
+        "message_id": "msg_000b",
+        "user_id": "usr_alex_01",
+        "source_platform": "email",
+        "sender": "alerts@partner-security.example.com",
+        "subject": "URGENT: Session Policy Update",
+        "body": "Your active session requires immediate confirmation via the unencrypted portal link.",
+        "links": ["http://partner-security.example.com/session-check"],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
       "test_id": "tc_001_email_school_safe",
       "scenario_type": "safe_categorization",
       "raw_message": {
