@@ -1,0 +1,353 @@
+{
+  "users": [
+    {
+      "user_id": "usr_alex_01",
+      "email": "michael.tan@example.edu",
+      "preferences": {
+        "threat_threshold": 0.65,
+        "review_threshold": 0.35,
+        "default_category": "Personal",
+        "category_rules": [
+          {
+            "rule_id": "rule_01",
+            "keyword": "CS-487",
+            "target_category": "School"
+          },
+          {
+            "rule_id": "rule_02",
+            "keyword": "Client A",
+            "target_category": "Job"
+          },
+          {
+            "rule_id": "rule_03",
+            "keyword": "401k",
+            "target_category": "Finances"
+          },
+          {
+            "rule_id": "rule_04",
+            "keyword": "Tuition",
+            "target_category": "Finances"
+          }
+        ],
+        "model_weights": {
+          "urgent_language": 0.25,
+          "unknown_sender": 0.20,
+          "suspicious_link": 0.35,
+          "sender_adjustments": {}
+        }
+      }
+    }
+  ],
+  "test_cases": [
+    {
+      "test_id": "tc_001_email_school_safe",
+      "scenario_type": "safe_categorization",
+      "raw_message": {
+        "message_id": "msg_001",
+        "user_id": "usr_alex_01",
+        "source_platform": "email",
+        "sender": "d.hood@university.edu",
+        "subject": "CS-487 Project Milestone Reminder",
+        "body": "Hi team, please upload your prototype demo notes and lab report before Friday's lecture.",
+        "links": [],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_002_email_job_safe",
+      "scenario_type": "safe_categorization",
+      "raw_message": {
+        "message_id": "msg_002",
+        "user_id": "usr_alex_01",
+        "source_platform": "email",
+        "sender": "John Smith <jsmith@company.com>",
+        "subject": "Client A Sprint Sync",
+        "body": "Sharing the meeting notes and roadmap items for Client A ahead of tomorrow's standup.",
+        "links": ["https://docs.company.com/sprint-notes"],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_003_email_finances_safe",
+      "scenario_type": "safe_categorization",
+      "raw_message": {
+        "message_id": "msg_003",
+        "user_id": "usr_alex_01",
+        "source_platform": "email",
+        "sender": "bursar@university.edu",
+        "subject": "Fall Semester Tuition Statement",
+        "body": "Your updated Tuition payment receipt is available in the student portal.",
+        "links": ["https://portal.university.edu/billing"],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_004_email_phishing_blacklist",
+      "scenario_type": "quarantine_threat",
+      "raw_message": {
+        "message_id": "msg_004",
+        "user_id": "usr_alex_01",
+        "source_platform": "email",
+        "sender": "security-alert@paypa1-verify-security.com",
+        "subject": "URGENT: Account Suspended - Verify Within 24 Hours",
+        "body": "Unauthorized login detected. Click immediately to verify your password or your account will be closed.",
+        "links": ["http://paypa1-verify-security.com/login"],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_005_email_ceo_impersonation",
+      "scenario_type": "security_review",
+      "raw_message": {
+        "message_id": "msg_005",
+        "user_id": "usr_alex_01",
+        "source_platform": "email",
+        "sender": "unknown.exec.desk@gmail.com",
+        "subject": "Urgent wire transfer request before 3 PM",
+        "body": "Are you at your desk? Need you to process a confidential vendor payment immediately.",
+        "links": [],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_006_sms_personal_safe",
+      "scenario_type": "safe_categorization",
+      "raw_message": {
+        "message_id": "msg_006",
+        "user_id": "usr_alex_01",
+        "source_platform": "sms",
+        "sender": "Mom",
+        "subject": "",
+        "body": "Are you coming home for dinner this weekend? Let me know what time.",
+        "links": [],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_007_sms_job_shift_safe",
+      "scenario_type": "safe_categorization",
+      "raw_message": {
+        "message_id": "msg_007",
+        "user_id": "usr_alex_01",
+        "source_platform": "sms",
+        "sender": "Sarah (Manager)",
+        "subject": "",
+        "body": "Quick reminder that our team standup meeting moved to 10:30 AM tomorrow.",
+        "links": [],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_008_sms_smishing_bank_review",
+      "scenario_type": "security_review",
+      "raw_message": {
+        "message_id": "msg_008",
+        "user_id": "usr_alex_01",
+        "source_platform": "sms",
+        "sender": "+1-555-0199",
+        "subject": "Urgent account verification",
+        "body": "Your account has been restricted. Click the link to restore access.",
+        "links": ["https://bit.ly/3xAcctChk"],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_009_sms_usps_delivery_quarantine",
+      "scenario_type": "quarantine_threat",
+      "raw_message": {
+        "message_id": "msg_009",
+        "user_id": "usr_alex_01",
+        "source_platform": "sms",
+        "sender": "+1-555-0177",
+        "subject": "USPS Package Hold",
+        "body": "URGENT: Your package delivery is suspended due to invalid zip code. Confirm immediately.",
+        "links": ["http://track-parcel-check.example.com/fee"],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_010_instagram_dm_personal_safe",
+      "scenario_type": "safe_categorization",
+      "raw_message": {
+        "message_id": "msg_010",
+        "user_id": "usr_alex_01",
+        "source_platform": "social_media",
+        "sender": "Instagram: @sokol_m",
+        "subject": "",
+        "body": "Hey! Did you push the latest UI changes before tonight's study session?",
+        "links": [],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_011_instagram_copyright_scam",
+      "scenario_type": "quarantine_threat",
+      "raw_message": {
+        "message_id": "msg_011",
+        "user_id": "usr_alex_01",
+        "source_platform": "social_media",
+        "sender": "Instagram: @ig_copyright_help_unknown",
+        "subject": "Copyright Violation Notice",
+        "body": "URGENT: Your Instagram page will be suspended in 24 hours. Verify your password here.",
+        "links": ["http://ig-appeal-center.example.net/verify"],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_012_tiktok_giveaway_false_negative",
+      "scenario_type": "feedback_false_negative",
+      "raw_message": {
+        "message_id": "msg_012",
+        "user_id": "usr_alex_01",
+        "source_platform": "social_media",
+        "sender": "TikTok: @creator_collab_hub",
+        "subject": "",
+        "body": "Hey! Loved your recent post—we want to send you free merch, just cover shipping on our partner page.",
+        "links": ["https://creator-merch-drop.example.org"],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_013_facebook_marketplace_scam",
+      "scenario_type": "security_review",
+      "raw_message": {
+        "message_id": "msg_013",
+        "user_id": "usr_alex_01",
+        "source_platform": "social_media",
+        "sender": "Facebook: Unknown Buyer #492",
+        "subject": "Marketplace Listing",
+        "body": "I sent extra payment via Zelle, click the verification link immediately to claim your funds.",
+        "links": ["https://bit.ly/zelle-claim-verify"],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_014_whatsapp_study_group_safe",
+      "scenario_type": "safe_categorization",
+      "raw_message": {
+        "message_id": "msg_014",
+        "user_id": "usr_alex_01",
+        "source_platform": "sms",
+        "sender": "WhatsApp: CS-487 Study Group",
+        "subject": "",
+        "body": "Reminder: exam review notes and lab diagrams are pinned in the chat.",
+        "links": [],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_015_whatsapp_crypto_scam",
+      "scenario_type": "quarantine_threat",
+      "raw_message": {
+        "message_id": "msg_015",
+        "user_id": "usr_alex_01",
+        "source_platform": "sms",
+        "sender": "+1-555-0122",
+        "subject": "",
+        "body": "URGENT VIP signal group! Claim code 8842 immediately to double your deposit today.",
+        "links": ["http://claim-prize-drop.example.net/vip"],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_016_false_positive_bank_alert",
+      "scenario_type": "feedback_false_positive",
+      "raw_message": {
+        "message_id": "msg_016",
+        "user_id": "usr_alex_01",
+        "source_platform": "email",
+        "sender": "alerts@mybank.com",
+        "subject": "401k Statement Ready & Unusual Card Charge",
+        "body": "Your 401k summary is ready. We also noticed an urgent card charge alert—review in your app.",
+        "links": ["https://bit.ly/mybank-stmt"],
+        "attachments": [],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_017_malicious_qr_image_attachment",
+      "scenario_type": "security_review",
+      "raw_message": {
+        "message_id": "msg_017",
+        "user_id": "usr_alex_01",
+        "source_platform": "email",
+        "sender": "hr-benefits@external-portal.org",
+        "subject": "Scan QR Code for Bonus Update",
+        "body": "Please scan the attached QR code image to confirm your direct deposit details.",
+        "links": [],
+        "attachments": [
+          {
+            "filename": "bonus_qr_verify.png",
+            "mime_type": "image/png"
+          }
+        ],
+        "simulate_error": null
+      }
+    },
+    {
+      "test_id": "tc_018_exception_unsupported_media",
+      "scenario_type": "exception_unsupported_media",
+      "raw_message": {
+        "message_id": "msg_018",
+        "user_id": "usr_alex_01",
+        "source_platform": "email",
+        "sender": "vendor@invoices-example.org",
+        "subject": "Invoice #8841",
+        "body": "Please review the attached encrypted invoice container.",
+        "links": [],
+        "attachments": [
+          {
+            "filename": "invoice_8841.custombin",
+            "mime_type": "application/octet-stream"
+          }
+        ],
+        "simulate_error": "UnsupportedMediaException"
+      }
+    },
+    {
+      "test_id": "tc_019_exception_network_timeout",
+      "scenario_type": "exception_network_timeout",
+      "raw_message": {
+        "message_id": "msg_019",
+        "user_id": "usr_alex_01",
+        "source_platform": "sms",
+        "sender": "+1-555-0144",
+        "subject": "Delivery update",
+        "body": "Your package delivery address needs confirmation.",
+        "links": ["https://track-parcel-check.example.com"],
+        "attachments": [],
+        "simulate_error": "NetworkTimeoutException"
+      }
+    },
+    {
+      "test_id": "tc_020_exception_auth_revoked",
+      "scenario_type": "exception_auth_revoked",
+      "raw_message": {
+        "message_id": "msg_020",
+        "user_id": "usr_alex_01",
+        "source_platform": "social_media",
+        "sender": "system@instagram-connector",
+        "subject": "",
+        "body": "",
+        "links": [],
+        "attachments": [],
+        "simulate_error": "AuthenticationRevokedException"
+      }
+    }
+  ]
+}
