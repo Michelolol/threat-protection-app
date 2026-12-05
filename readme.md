@@ -20,18 +20,6 @@ Install Streamlit using `pip`:
 pip install streamlit
 ```
 
-*(Optional)* If you want a `requirements.txt` file, create one with:
-
-```text
-streamlit
-```
-
-and run:
-
-```bash
-pip install -r requirements.txt
-```
-
 ## How to Start the Application
 
 1. Open a terminal in the project folder containing `app.py`, `engine.py`, and `test_cases.json`.
