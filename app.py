@@ -1,7 +1,3 @@
-# ==============================================================================
-# IMPORTS & PAGE CONFIGURATION
-# Core dependencies, threat engine hooks, and Streamlit layout setup.
-# ==============================================================================
 import json
 import streamlit as st
 from engine import process_incoming_message, process_user_feedback, determine_category
@@ -26,8 +22,23 @@ def ingest_next():
     result = process_incoming_message(raw_msg, st.session_state.user)
     result["msg_num"] = st.session_state.next_msg_num
     result["_raw_input"] = dict(raw_msg)
+    result["_manual_review"] = False
     st.session_state.next_msg_num += 1
     st.session_state.messages.append(result)
+
+
+def move_to_security_review(message: dict):
+    """Manually routes an Inbox message into Security Review Queue."""
+    message["status"] = "SECURITY_REVIEW"
+    message["threat_level"] = "HIGH"
+    message["category"] = None
+    message["_manual_review"] = True
+    existing_exp = (message.get("explanation") or "").strip()
+    manual_note = "Manually sent to Security Review by user"
+    if not existing_exp or existing_exp == "No significant threat indicators detected.":
+        message["explanation"] = manual_note
+    elif manual_note not in existing_exp:
+        message["explanation"] = f"{existing_exp}; {manual_note}"
 
 
 def recalculate_sender_messages(sender: str, user: dict):
@@ -40,6 +51,8 @@ def recalculate_sender_messages(sender: str, user: dict):
         if (existing.get("sender") or "").lower() != sender_key:
             continue
         if existing.get("status") == "INACTIVE":
+            continue
+        if existing.get("_manual_review") and existing.get("status") == "SECURITY_REVIEW":
             continue
 
         raw_input = existing.get("_raw_input")
@@ -59,6 +72,7 @@ def recalculate_sender_messages(sender: str, user: dict):
         rescored = process_incoming_message(_clean_payload_for_rescore(raw_input), user)
         rescored["msg_num"] = existing["msg_num"]
         rescored["_raw_input"] = raw_input
+        rescored["_manual_review"] = False
         # Preserve manual category override if user explicitly changed it while in INBOX
         if existing.get("_manual_category") and rescored.get("status") == "INBOX":
             rescored["category"] = existing["_manual_category"]
@@ -68,6 +82,7 @@ def recalculate_sender_messages(sender: str, user: dict):
 
 def apply_feedback_and_update(message: dict, decision: str, user: dict):
     process_user_feedback(message, decision, user)
+    message["_manual_review"] = False
     if decision == "SAFE":
         message["_manual_category"] = False
     recalculate_sender_messages(message.get("sender", ""), user)
@@ -337,7 +352,8 @@ if page == "Dashboard":
 
 # ==============================================================================
 # INBOX VIEW
-# Platform and category filtering with risk analysis & inline category reassignment.
+# Platform and category filtering with risk analysis, category reassignment,
+# and manual escalation to Security Review Queue.
 # ==============================================================================
 elif page == "Inbox":
     st.title("Inbox")
@@ -395,16 +411,26 @@ elif page == "Inbox":
             with right_col:
                 st.markdown(render_risk_donut(m.get("risk_score", 0.0)), unsafe_allow_html=True)
 
-            new_cat = st.selectbox(
-                "Change Category",
-                ["Personal", "School", "Job", "Finances"],
-                index=["Personal", "School", "Job", "Finances"].index(m.get("category", "Personal")),
-                key=f"cat_{m['message_id']}",
-            )
-            if new_cat != m.get("category"):
-                m["category"] = new_cat
-                m["_manual_category"] = True
-                st.rerun()
+            action_c1, action_c2 = st.columns([3, 1], vertical_alignment="bottom")
+            with action_c1:
+                new_cat = st.selectbox(
+                    "Change Category",
+                    ["Personal", "School", "Job", "Finances"],
+                    index=["Personal", "School", "Job", "Finances"].index(m.get("category", "Personal")),
+                    key=f"cat_{m['message_id']}",
+                )
+                if new_cat != m.get("category"):
+                    m["category"] = new_cat
+                    m["_manual_category"] = True
+                    st.rerun()
+            with action_c2:
+                if st.button(
+                    "Send to Security Review",
+                    use_container_width=True,
+                    key=f"to_review_{m['message_id']}_{m['msg_num']}",
+                ):
+                    move_to_security_review(m)
+                    st.rerun()
 
 
 # ==============================================================================
@@ -570,6 +596,7 @@ elif page == "Inactive / Re-Auth":
                     reprocessed = process_incoming_message(clean_raw, st.session_state.user)
                     reprocessed["msg_num"] = m["msg_num"]
                     reprocessed["_raw_input"] = clean_raw
+                    reprocessed["_manual_review"] = False
                     idx = msgs.index(m)
                     msgs[idx] = reprocessed
                     st.rerun()
